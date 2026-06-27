@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+ <head><script src="/_sdk/telemetry_sdk.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UPTET Mock Test</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+        body { font-family: 'Work Sans', sans-serif; }
+        .q-btn { width: 36px; height: 36px; border-radius: 6px; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid #d1d5db; }
+        .q-btn.answered { background: #22c55e; color: #fff; border-color: #22c55e; }
+        .q-btn.active { border-color: #2563eb; box-shadow: 0 0 0 2px #2563eb40; }
+    </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/resizing_sdk.js" type="text/javascript"></script>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen">
+  <header class="sticky top-0 z-10 bg-white border-b shadow-sm">
+   <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+    <h1 data-template-id="app-title" class="canva-text font-bold text-lg"></h1>
+    <div class="flex items-center gap-2 bg-red-50 px-3 py-1.5 rounded-lg"><i data-lucide="clock" class="w-4 h-4 text-red-600"></i> <span id="timer" class="font-mono font-semibold text-red-700">150:00</span>
+    </div>
+   </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6">
+   <section class="flex-1" id="question-area">
+    <div class="bg-white rounded-xl border p-6 mb-4">
+     <p class="text-sm text-gray-500 mb-2" id="q-number">Question 1 of 150</p>
+     <p class="text-base font-medium text-gray-900 mb-5" id="q-text"></p>
+     <div id="options" class="space-y-3"></div>
+    </div>
+    <div class="flex justify-between items-center"><button id="prev-btn" data-template-id="prev-button" class="canva-button px-4 py-2 rounded-lg font-medium disabled:opacity-40" disabled>← Previous</button> <button id="next-btn" data-template-id="next-button" class="canva-button px-4 py-2 rounded-lg font-medium">Next →</button>
+    </div>
+   </section>
+   <aside class="w-full lg:w-72 shrink-0">
+    <div class="bg-white rounded-xl border p-4">
+     <h2 data-template-id="palette-title" class="canva-text font-semibold text-sm mb-3"></h2>
+     <div id="palette" class="flex flex-wrap gap-1.5"></div>
+    </div><button id="submit-btn" data-template-id="submit-button" class="canva-button w-full mt-4 py-3 rounded-lg font-semibold text-center">Submit Test</button>
+   </aside>
+  </main><!-- Results Modal -->
+  <div id="results-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden p-4">
+   <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center">
+    <h2 data-template-id="results-title" class="canva-text font-bold text-xl mb-4"></h2>
+    <div id="score-display" class="text-5xl font-bold text-green-600 mb-2"></div>
+    <p id="score-detail" class="text-gray-600 text-sm mb-6"></p><button onclick="location.reload()" data-template-id="retry-button" class="canva-button px-6 py-2.5 rounded-lg font-semibold">Retry</button>
+   </div>
+  </div>
+  <script src="/_sdk/editing_sdk.js"></script>
+  <script>
+    lucide.createIcons();
+
+    // UPTET PYQs - Child Development, Hindi, English, Maths, EVS
+    const questions = [
+      {q:"पियाजे के अनुसार, संज्ञानात्मक विकास की कितनी अवस्थाएँ हैं?",o:["3","4","5","6"],a:1},
+      {q:"'बाल-केन्द्रित शिक्षा' किसकी देन है?",o:["जॉन डीवी","फ्रोबेल","मॉन्टेसरी","रूसो"],a:0},
+      {q:"वाइगोत्स्की के अनुसार, बच्चे का विकास किससे प्रभावित होता है?",o:["जैविक कारक","सामाजिक कारक","आनुवांशिक कारक","शारीरिक कारक"],a:1},
+      {q:"'मूल प्रवृत्ति' का सिद्धान्त किसने दिया?",o:["मैक्डूगल","फ्रायड","स्किनर","थॉर्नडाइक"],a:0},
+      {q:"कोहलबर्ग का नैतिक विकास सिद्धान्त किस पर आधारित है?",o:["नैतिक तर्कणा","नैतिक व्यवहार","नैतिक भावना","नैतिक शिक्षा"],a:0},
+      {q:"बुद्धि का द्वि-कारक सिद्धान्त किसने दिया?",o:["थर्स्टन","स्पीयरमैन","गिलफोर्ड","गार्डनर"],a:1},
+      {q:"'अधिगम का पठार' किससे सम्बन्धित है?",o:["थकान","प्रेरणा की कमी","अभ्यास वक्र","ये सभी"],a:2},
+      {q:"एरिक्सन के अनुसार, 6-12 वर्ष की अवस्था को क्या कहते हैं?",o:["पहल बनाम अपराध बोध","परिश्रम बनाम हीनता","पहचान बनाम भ्रम","विश्वास बनाम अविश्वास"],a:1},
+      {q:"NCF 2005 में शिक्षा का उद्देश्य क्या बताया गया?",o:["रटन्त विद्या","ज्ञान का निर्माण","परीक्षा उत्तीर्ण करना","अनुशासन"],a:1},
+      {q:"'सीखने की तत्परता' किससे सम्बन्धित है?",o:["परिपक्वता","प्रेरणा","दोनों","कोई नहीं"],a:2},
+      {q:"RTE अधिनियम कब लागू हुआ?",o:["2008","2009","2010","2011"],a:2},
+      {q:"बच्चों में सृजनात्मकता विकसित करने के लिए क्या करना चाहिए?",o:["खेल गतिविधियाँ","रटन्त शिक्षा","परीक्षा","गृहकार्य"],a:0},
+      {q:"'प्रोजेक्ट विधि' के जनक कौन हैं?",o:["किलपैट्रिक","डाल्टन","डीवी","फ्रोबेल"],a:0},
+      {q:"समावेशी शिक्षा का अर्थ है:",o:["सभी बच्चों को एक साथ पढ़ाना","केवल प्रतिभाशाली बच्चों को पढ़ाना","विशेष बच्चों को अलग पढ़ाना","इनमें से कोई नहीं"],a:0},
+      {q:"'अनुकूलन' किसके सिद्धान्त से सम्बन्धित है?",o:["पियाजे","वाइगोत्स्की","ब्रूनर","स्किनर"],a:0},
+      {q:"बच्चे की प्रथम पाठशाला कौन है?",o:["विद्यालय","परिवार","समाज","मित्र"],a:1},
+      {q:"'क्रिया-प्रसूत अनुबन्धन' किसका सिद्धान्त है?",o:["पावलोव","स्किनर","थॉर्नडाइक","वॉटसन"],a:1},
+      {q:"शिक्षा मनोविज्ञान का जनक किसे माना जाता है?",o:["थॉर्नडाइक","स्किनर","वुण्ट","जेम्स"],a:0},
+      {q:"'वृद्धि' और 'विकास' में क्या अन्तर है?",o:["वृद्धि मात्रात्मक, विकास गुणात्मक","दोनों समान","वृद्धि गुणात्मक, विकास मात्रात्मक","कोई अन्तर नहीं"],a:0},
+      {q:"गार्डनर का बहुबुद्धि सिद्धान्त कितने प्रकार की बुद्धि बताता है?",o:["5","7","8","9"],a:2},
+      {q:"हिन्दी भाषा की लिपि कौन-सी है?",o:["रोमन","देवनागरी","गुरुमुखी","फारसी"],a:1},
+      {q:"'कबीरदास' किस काल के कवि हैं?",o:["आदिकाल","भक्तिकाल","रीतिकाल","आधुनिक काल"],a:1},
+      {q:"'रस' के कितने अंग होते हैं?",o:["3","4","5","6"],a:1},
+      {q:"संज्ञा के कितने भेद होते हैं?",o:["3","4","5","6"],a:2},
+      {q:"'उपसर्ग' शब्द के किस भाग में जुड़ता है?",o:["अन्त में","मध्य में","आरम्भ में","कहीं भी"],a:2},
+      {q:"'अनेकार्थी शब्द' का अर्थ है:",o:["एक अर्थ वाले शब्द","अनेक अर्थ वाले शब्द","विलोम शब्द","पर्यायवाची शब्द"],a:1},
+      {q:"'सूरदास' की प्रमुख रचना कौन-सी है?",o:["रामचरितमानस","सूरसागर","साखी","पद्मावत"],a:1},
+      {q:"'वर्तनी' किससे सम्बन्धित है?",o:["उच्चारण","लेखन","व्याकरण","ये सभी"],a:1},
+      {q:"'समास' का अर्थ है:",o:["संक्षेप","विस्तार","व्याख्या","वर्णन"],a:0},
+      {q:"हिन्दी में स्वरों की संख्या कितनी है?",o:["10","11","12","13"],a:1},
+      {q:"Choose the correct spelling:",o:["Accomodation","Accommodation","Acomodation","Acommodation"],a:1},
+      {q:"The passive voice of 'She writes a letter' is:",o:["A letter is written by her","A letter was written by her","A letter has been written by her","A letter will be written by her"],a:0},
+      {q:"Choose the synonym of 'Abundant':",o:["Scarce","Plentiful","Rare","Few"],a:1},
+      {q:"The plural of 'child' is:",o:["Childs","Childrens","Children","Childes"],a:2},
+      {q:"Choose the antonym of 'Brave':",o:["Coward","Bold","Fearless","Strong"],a:0},
+      {q:"Identify the part of speech of the underlined word: She sings 'beautifully'.",o:["Adjective","Adverb","Noun","Verb"],a:1},
+      {q:"'A stitch in time saves nine' means:",o:["Sewing is important","Timely action prevents trouble","Nine is a lucky number","Time is money"],a:1},
+      {q:"The past tense of 'go' is:",o:["Goed","Gone","Went","Going"],a:2},
+      {q:"Choose the correct article: ___ honest man is respected.",o:["A","An","The","No article"],a:1},
+      {q:"The superlative form of 'good' is:",o:["Gooder","Goodest","Best","Better"],a:2},
+      {q:"1 से 100 तक की सभी प्राकृत संख्याओं का योग है:",o:["5000","5050","5100","5500"],a:1},
+      {q:"एक त्रिभुज के तीनों कोणों का योग होता है:",o:["90°","180°","270°","360°"],a:1},
+      {q:"36 का वर्गमूल क्या है?",o:["4","5","6","7"],a:2},
+      {q:"LCM(12, 18) = ?",o:["36","24","72","48"],a:0},
+      {q:"एक वृत्त का क्षेत्रफल = ?",o:["πr","2πr","πr²","2πr²"],a:2},
+      {q:"यदि x + 5 = 12, तो x = ?",o:["5","6","7","8"],a:2},
+      {q:"1 किलोमीटर = कितने मीटर?",o:["10","100","1000","10000"],a:2},
+      {q:"एक घनाभ के कितने फलक होते हैं?",o:["4","5","6","8"],a:2},
+      {q:"2/5 + 3/5 = ?",o:["1","5/5","1/5","5/10"],a:0},
+      {q:"एक समबाहु त्रिभुज का प्रत्येक कोण कितना होता है?",o:["45°","60°","90°","120°"],a:1},
+      {q:"प्रकाश संश्लेषण में कौन-सी गैस निकलती है?",o:["CO₂","O₂","N₂","H₂"],a:1},
+      {q:"पृथ्वी का सबसे बड़ा महासागर कौन-सा है?",o:["अटलांटिक","हिन्द","प्रशान्त","आर्कटिक"],a:2},
+      {q:"भारत की राजधानी क्या है?",o:["मुम्बई","कोलकाता","नई दिल्ली","चेन्नई"],a:2},
+      {q:"मानव शरीर में हड्डियों की कुल संख्या है:",o:["106","206","306","406"],a:1},
+      {q:"सौरमंडल का सबसे बड़ा ग्रह कौन-सा है?",o:["शनि","बृहस्पति","यूरेनस","नेप्च्यून"],a:1},
+      {q:"पानी का रासायनिक सूत्र क्या है?",o:["H₂O","CO₂","NaCl","O₂"],a:0},
+      {q:"गंगा नदी का उद्गम स्थल कहाँ है?",o:["गोमुख","यमुनोत्री","अमरनाथ","केदारनाथ"],a:0},
+      {q:"'विश्व पर्यावरण दिवस' कब मनाया जाता है?",o:["5 जून","22 अप्रैल","21 मार्च","14 नवम्बर"],a:0},
+      {q:"लोहे पर जंग लगना किस प्रकार का परिवर्तन है?",o:["भौतिक","रासायनिक","दोनों","कोई नहीं"],a:1},
+      {q:"भारत का राष्ट्रीय पक्षी कौन है?",o:["कबूतर","मोर","तोता","कौआ"],a:1},
+      {q:"थॉर्नडाइक का 'प्रयास एवं त्रुटि' सिद्धान्त किस पर आधारित है?",o:["बिल्ली","कुत्ता","चूहा","बन्दर"],a:0},
+      {q:"'स्कीमा' की अवधारणा किसने दी?",o:["पियाजे","वाइगोत्स्की","ब्रूनर","ऑसुबेल"],a:0},
+      {q:"'अधिगम स्थानान्तरण' का अर्थ है:",o:["एक स्थिति में सीखा ज्ञान दूसरी स्थिति में उपयोग","भूलना","दोहराना","रटना"],a:0},
+      {q:"'प्रगतिशील शिक्षा' का सम्बन्ध किससे है?",o:["जॉन डीवी","हर्बर्ट","फ्रोबेल","पेस्टालॉजी"],a:0},
+      {q:"बच्चों में 'अहंकेन्द्रिता' किस अवस्था में पाई जाती है?",o:["संवेदी-गामक","पूर्व-संक्रियात्मक","मूर्त-संक्रियात्मक","औपचारिक-संक्रियात्मक"],a:1},
+      {q:"'बैंड्यूरा' का सामाजिक अधिगम सिद्धान्त किस पर बल देता है?",o:["अनुकरण","पुनर्बलन","दण्ड","अभ्यास"],a:0},
+      {q:"शिक्षा का अधिकार अधिनियम किस आयु वर्ग के लिए है?",o:["3-14 वर्ष","6-14 वर्ष","5-15 वर्ष","6-12 वर्ष"],a:1},
+      {q:"'डिस्लेक्सिया' किससे सम्बन्धित है?",o:["पढ़ने में कठिनाई","लिखने में कठिनाई","गणित में कठिनाई","बोलने में कठिनाई"],a:0},
+      {q:"मास्लो के आवश्यकता पदानुक्रम में सबसे ऊपर क्या है?",o:["सुरक्षा","सम्मान","आत्म-वास्तविकीकरण","प्रेम"],a:2},
+      {q:"'सतत एवं व्यापक मूल्यांकन' (CCE) का उद्देश्य है:",o:["केवल परीक्षा","समग्र विकास का मूल्यांकन","रैंकिंग","अनुशासन"],a:1},
+      {q:"किशोरावस्था को 'तूफान की अवस्था' किसने कहा?",o:["स्टैनले हॉल","फ्रायड","एरिक्सन","पियाजे"],a:0},
+      {q:"'अवधान' कितने प्रकार का होता है?",o:["2","3","4","5"],a:0},
+      {q:"'हिन्दी दिवस' कब मनाया जाता है?",o:["14 सितम्बर","26 जनवरी","15 अगस्त","2 अक्टूबर"],a:0},
+      {q:"'छन्द' के कितने प्रकार होते हैं?",o:["2","3","4","5"],a:0},
+      {q:"'मुहावरा' का अर्थ है:",o:["लोकोक्ति","विशेष अर्थ देने वाला वाक्यांश","अलंकार","समास"],a:1},
+      {q:"'तुलसीदास' की प्रमुख रचना है:",o:["सूरसागर","रामचरितमानस","कबीर ग्रन्थावली","पद्मावत"],a:1},
+      {q:"'सर्वनाम' के कितने भेद होते हैं?",o:["4","5","6","7"],a:2},
+      {q:"'विशेषण' किसकी विशेषता बताता है?",o:["क्रिया","संज्ञा","सर्वनाम","संज्ञा और सर्वनाम"],a:3},
+      {q:"'अव्यय' का अर्थ है:",o:["जो बदले","जो न बदले","संज्ञा","सर्वनाम"],a:1},
+      {q:"'वाच्य' कितने प्रकार के होते हैं?",o:["2","3","4","5"],a:1},
+      {q:"Choose the correct sentence:",o:["He go to school daily","He goes to school daily","He going to school daily","He gone to school daily"],a:1},
+      {q:"The meaning of 'Eloquent' is:",o:["Silent","Fluent in speaking","Angry","Sad"],a:1},
+      {q:"Choose the correct preposition: She is fond ___ music.",o:["in","of","at","on"],a:1},
+      {q:"Which is a collective noun?",o:["Boy","Flock","Beautiful","Run"],a:1},
+      {q:"The feminine of 'hero' is:",o:["Heroess","Heroine","Heroin","Heros"],a:1},
+      {q:"Choose the correct indirect speech: He said, 'I am happy.'",o:["He said that he is happy","He said that he was happy","He said that I am happy","He said that I was happy"],a:1},
+      {q:"'To burn the midnight oil' means:",o:["To waste oil","To work late at night","To cook at night","To sleep late"],a:1},
+      {q:"Which word is an adverb?",o:["Quick","Quickly","Quickness","Quicken"],a:1},
+      {q:"The opposite of 'victory' is:",o:["Defeat","Success","Win","Glory"],a:0},
+      {q:"Choose the correct tense: She ___ cooking since morning.",o:["is","was","has been","had"],a:2},
+      {q:"45 × 8 = ?",o:["320","340","360","380"],a:2},
+      {q:"एक आयत की लम्बाई 10 सेमी और चौड़ाई 5 सेमी है। परिमाप = ?",o:["25 सेमी","30 सेमी","50 सेमी","15 सेमी"],a:1},
+      {q:"7² = ?",o:["14","42","49","56"],a:2},
+      {q:"सबसे छोटी अभाज्य संख्या कौन-सी है?",o:["0","1","2","3"],a:2},
+      {q:"1 लीटर = कितने मिलीलीटर?",o:["10","100","1000","10000"],a:2},
+      {q:"एक घड़ी में 3 बजे पर घण्टे और मिनट की सुई के बीच कितने डिग्री का कोण होता है?",o:["60°","90°","120°","180°"],a:1},
+      {q:"(25 + 75) × 2 = ?",o:["150","200","250","300"],a:1},
+      {q:"एक दर्जन = ?",o:["10","11","12","13"],a:2},
+      {q:"3/4 को दशमलव में बदलें:",o:["0.25","0.50","0.75","0.80"],a:2},
+      {q:"एक वर्ग की भुजा 8 सेमी है। क्षेत्रफल = ?",o:["16 सेमी²","32 सेमी²","64 सेमी²","128 सेमी²"],a:2},
+      {q:"विटामिन C किस फल में प्रचुर मात्रा में पाया जाता है?",o:["सेब","आम","आँवला","केला"],a:2},
+      {q:"भारत का राष्ट्रीय पुष्प कौन-सा है?",o:["गुलाब","कमल","चमेली","सूरजमुखी"],a:1},
+      {q:"ध्वनि का वेग सबसे अधिक किसमें होता है?",o:["ठोस","द्रव","गैस","निर्वात"],a:0},
+      {q:"'ओजोन परत' किससे बचाती है?",o:["ताप","पराबैंगनी किरणें","वर्षा","हवा"],a:1},
+      {q:"मानव हृदय में कितने कक्ष होते हैं?",o:["2","3","4","5"],a:2},
+      {q:"भारत में सबसे लम्बी नदी कौन-सी है?",o:["यमुना","गोदावरी","गंगा","नर्मदा"],a:2},
+      {q:"'खाद्य श्रृंखला' का प्रथम पोषी स्तर है:",o:["शाकाहारी","मांसाहारी","उत्पादक","अपघटक"],a:2},
+      {q:"दूध से दही बनना किस प्रकार का परिवर्तन है?",o:["भौतिक","रासायनिक","प्राकृतिक","कोई नहीं"],a:1},
+      {q:"भारत का सबसे बड़ा राज्य (क्षेत्रफल) कौन-सा है?",o:["मध्य प्रदेश","उत्तर प्रदेश","राजस्थान","महाराष्ट्र"],a:2},
+      {q:"'CNG' का पूर्ण रूप है:",o:["Central Natural Gas","Compressed Natural Gas","Common Natural Gas","Controlled Natural Gas"],a:1},
+      {q:"पियाजे की 'मूर्त संक्रियात्मक अवस्था' की आयु सीमा है:",o:["0-2 वर्ष","2-7 वर्ष","7-11 वर्ष","11 वर्ष से ऊपर"],a:2},
+      {q:"'सूक्ष्म शिक्षण' का सम्बन्ध किससे है?",o:["छात्र","शिक्षक प्रशिक्षण","पाठ्यक्रम","प्रबन्धन"],a:1},
+      {q:"'चिन्तन' का सम्बन्ध किससे है?",o:["संज्ञानात्मक पक्ष","भावात्मक पक्ष","क्रियात्मक पक्ष","शारीरिक पक्ष"],a:0},
+      {q:"'अभिप्रेरणा' के प्रकार हैं:",o:["आन्तरिक और बाह्य","सकारात्मक और नकारात्मक","दोनों","इनमें से कोई नहीं"],a:2},
+      {q:"'व्यक्तिगत विभिन्नता' का कारण है:",o:["वंशानुक्रम","वातावरण","दोनों","कोई नहीं"],a:2},
+      {q:"'शिक्षण सहायक सामग्री' का उद्देश्य है:",o:["शिक्षण को प्रभावी बनाना","समय बचाना","अनुशासन","परीक्षा"],a:0},
+      {q:"'ब्लूम' के वर्गीकरण में उच्चतम स्तर है:",o:["ज्ञान","अवबोध","विश्लेषण","सृजन"],a:3},
+      {q:"'खेल विधि' के प्रवर्तक कौन हैं?",o:["फ्रोबेल","मॉन्टेसरी","किलपैट्रिक","डाल्टन"],a:0},
+      {q:"'अपवर्तन' किससे सम्बन्धित है?",o:["ध्वनि","प्रकाश","ताप","विद्युत"],a:1},
+      {q:"'संविधान' का निर्माण कब पूर्ण हुआ?",o:["26 जनवरी 1950","15 अगस्त 1947","26 नवम्बर 1949","30 जनवरी 1948"],a:2},
+      {q:"'हरित क्रान्ति' किससे सम्बन्धित है?",o:["दूध उत्पादन","खाद्यान्न उत्पादन","मत्स्य उत्पादन","पुष्प उत्पादन"],a:1},
+      {q:"'पंचायती राज' व्यवस्था कितने स्तरों की है?",o:["2","3","4","5"],a:1},
+      {q:"कवक किस जगत में आते हैं?",o:["जन्तु","पादप","फंजाई","मोनेरा"],a:2},
+      {q:"'संधि' कितने प्रकार की होती है?",o:["2","3","4","5"],a:1},
+      {q:"'रस' कितने प्रकार के होते हैं?",o:["7","8","9","10"],a:2},
+      {q:"'क्रिया' के कितने भेद होते हैं?",o:["2","3","4","5"],a:0},
+      {q:"'अलंकार' का अर्थ है:",o:["आभूषण","दोष","छन्द","रस"],a:0},
+      {q:"Choose the correct form: If I ___ rich, I would help the poor.",o:["am","was","were","be"],a:2},
+      {q:"Which sentence is in present perfect tense?",o:["I eat rice","I ate rice","I have eaten rice","I will eat rice"],a:2},
+      {q:"The meaning of 'Benevolent' is:",o:["Cruel","Kind","Angry","Lazy"],a:1},
+      {q:"Choose the correct conjunction: ___ he is poor, he is honest.",o:["Because","Although","So","But"],a:1},
+      {q:"Which is an abstract noun?",o:["Book","Honesty","Boy","River"],a:1},
+      {q:"HCF(24, 36) = ?",o:["6","8","12","18"],a:2},
+      {q:"एक त्रिभुज का क्षेत्रफल = ?",o:["आधार × ऊँचाई","½ × आधार × ऊँचाई","2 × आधार × ऊँचाई","आधार + ऊँचाई"],a:1},
+      {q:"999 + 1 = ?",o:["9991","1000","10000","100"],a:1},
+      {q:"एक वृत्त की परिधि = ?",o:["πr","2πr","πr²","πd²"],a:1},
+      {q:"50% of 200 = ?",o:["50","100","150","200"],a:1},
+      {q:"भूकम्प मापने का यन्त्र है:",o:["बैरोमीटर","थर्मामीटर","सिस्मोग्राफ","हाइग्रोमीटर"],a:2},
+      {q:"'DNA' का पूर्ण रूप है:",o:["Di Nucleic Acid","Deoxyribo Nucleic Acid","Di Nitro Acid","Deoxy Nitro Acid"],a:1},
+      {q:"पृथ्वी अपनी धुरी पर कितने घण्टे में एक चक्कर लगाती है?",o:["12","24","36","48"],a:1},
+      {q:"सबसे कठोर प्राकृतिक पदार्थ कौन-सा है?",o:["लोहा","हीरा","सोना","ताँबा"],a:1},
+      {q:"मलेरिया किससे फैलता है?",o:["मच्छर","मक्खी","पानी","हवा"],a:0},
+      {q:"'योजना आयोग' का नया नाम क्या है?",o:["NITI आयोग","वित्त आयोग","चुनाव आयोग","विधि आयोग"],a:0},
+      {q:"'बालक एक कोरी स्लेट है' - यह कथन किसका है?",o:["रूसो","जॉन लॉक","फ्रोबेल","डीवी"],a:1},
+      {q:"'प्रत्यक्ष ज्ञान' किस इन्द्रिय से प्राप्त होता है?",o:["ज्ञानेन्द्रिय","कर्मेन्द्रिय","मन","दोनों a और c"],a:3},
+      {q:"'विस्मृति' का मुख्य कारण है:",o:["अभ्यास की कमी","प्रेरणा","ध्यान","रुचि"],a:0},
+      {q:"'बुद्धि लब्धि' (IQ) का सूत्र किसने दिया?",o:["बिने","टर्मन","स्टर्न","गिलफोर्ड"],a:2},
+      {q:"'पाठ्यक्रम' में क्या-क्या शामिल होता है?",o:["केवल पुस्तकें","केवल परीक्षा","समस्त शैक्षिक अनुभव","केवल खेल"],a:2},
+      {q:"'संरचनावाद' का सम्बन्ध किससे है?",o:["वुण्ट","वॉटसन","फ्रायड","रोजर्स"],a:0},
+      {q:"'प्रक्षेपण' किस प्रकार की रक्षा युक्ति है?",o:["अचेतन","चेतन","अर्धचेतन","कोई नहीं"],a:0},
+      {q:"'कक्षा प्रबन्धन' का मुख्य उद्देश्य है:",o:["दण्ड देना","अनुकूल वातावरण बनाना","परीक्षा लेना","गृहकार्य देना"],a:1},
+      {q:"'पर्यावरण शिक्षा' का उद्देश्य है:",o:["पर्यावरण संरक्षण","प्रदूषण बढ़ाना","वनों की कटाई","कारखाने लगाना"],a:0},
+      {q:"'बाल श्रम' किस आयु से नीचे के बच्चों से कार्य कराना है?",o:["12 वर्ष","14 वर्ष","16 वर्ष","18 वर्ष"],a:1},
+      {q:"'राष्ट्रीय शिक्षा नीति 2020' में कितने वर्ष की स्कूली शिक्षा का प्रावधान है?",o:["10+2","5+3+3+4","12","8+4"],a:1},
+      {q:"'दृश्य-श्रव्य सामग्री' का उदाहरण है:",o:["चार्ट","फिल्म","मॉडल","चित्र"],a:1},
+      {q:"'वंशानुक्रम' का नियम किसने दिया?",o:["मेण्डल","डार्विन","लैमार्क","वैसमैन"],a:0}
+    ];
+
+    // Pad to 150 if needed
+    while(questions.length < 150) {
+      const i = questions.length;
+      questions.push({q:`अभ्यास प्रश्न ${i+1}: शिक्षा मनोविज्ञान से सम्बन्धित सही विकल्प चुनें:`,o:["विकल्प A","विकल्प B","विकल्प C","विकल्प D"],a:Math.floor(Math.random()*4)});
+    }
+
+    let current = 0;
+    let answers = new Array(150).fill(-1);
+    let timeLeft = 150 * 60;
+    let timerInterval;
+
+    const timerEl = document.getElementById('timer');
+    const qNumber = document.getElementById('q-number');
+    const qText = document.getElementById('q-text');
+    const optionsEl = document.getElementById('options');
+    const paletteEl = document.getElementById('palette');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    function renderQuestion() {
+      const q = questions[current];
+      qNumber.textContent = `Question ${current+1} of 150`;
+      qText.textContent = q.q;
+      optionsEl.innerHTML = '';
+      q.o.forEach((opt, i) => {
+        const label = document.createElement('label');
+        label.className = 'flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:bg-gray-50 transition-colors' + (answers[current] === i ? ' bg-blue-50 border-blue-300' : '');
+        label.innerHTML = `<input type="radio" name="option" value="${i}" ${answers[current]===i?'checked':''} class="w-4 h-4 text-blue-600"><span class="text-gray-800">${opt}</span>`;
+        label.querySelector('input').addEventListener('change', () => { answers[current] = i; renderQuestion(); updatePalette(); });
+        optionsEl.appendChild(label);
+      });
+      prevBtn.disabled = current === 0;
+      updatePalette();
+    }
+
+    function updatePalette() {
+      paletteEl.querySelectorAll('.q-btn').forEach((btn, i) => {
+        btn.className = 'q-btn' + (answers[i] !== -1 ? ' answered' : '') + (i === current ? ' active' : '');
+      });
+    }
+
+    function buildPalette() {
+      for(let i = 0; i < 150; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'q-btn';
+        btn.textContent = i + 1;
+        btn.addEventListener('click', () => { current = i; renderQuestion(); });
+        paletteEl.appendChild(btn);
+      }
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        if(timeLeft <= 0) { clearInterval(timerInterval); submitTest(); return; }
+        const m = Math.floor(timeLeft/60);
+        const s = timeLeft % 60;
+        timerEl.textContent = `${String(m).padStart(3,'0')}:${String(s).padStart(2,'0')}`;
+      }, 1000);
+    }
+
+    function submitTest() {
+      clearInterval(timerInterval);
+      let correct = 0, attempted = 0;
+      answers.forEach((a, i) => { if(a !== -1) { attempted++; if(a === questions[i].a) correct++; }});
+      document.getElementById('score-display').textContent = `${correct} / 150`;
+      document.getElementById('score-detail').textContent = `Attempted: ${attempted} | Correct: ${correct} | Incorrect: ${attempted - correct} | Unattempted: ${150 - attempted}`;
+      document.getElementById('results-modal').classList.remove('hidden');
+    }
+
+    prevBtn.addEventListener('click', () => { if(current > 0) { current--; renderQuestion(); }});
+    nextBtn.addEventListener('click', () => { if(current < 149) { current++; renderQuestion(); }});
+    document.getElementById('submit-btn').addEventListener('click', () => {
+      // inline confirm
+      if(document.getElementById('submit-btn').dataset.confirm === 'true') { submitTest(); return; }
+      document.getElementById('submit-btn').textContent = 'Click again to confirm';
+      document.getElementById('submit-btn').dataset.confirm = 'true';
+      setTimeout(() => { document.getElementById('submit-btn').textContent = 'Submit Test'; document.getElementById('submit-btn').dataset.confirm = ''; }, 3000);
+    });
+
+    buildPalette();
+    renderQuestion();
+    startTimer();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a11b72f640344016',t:'MTc4MjQ2ODkwOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
